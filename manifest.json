@@ -1,0 +1,22 @@
+{
+  "id": "location_signposts",
+  "name": "Location Signposts",
+  "version": "1.0.0",
+  "api": 2,
+  "entry": "main.lua",
+  "category": "UI",
+  "priority": 50,
+  "games": [
+    "gen1",
+    "gen2"
+  ],
+  "permissions": [
+    "engine_internals"
+  ],
+  "dependencies": [],
+  "optional_dependencies": [],
+  "conflicts": [],
+  "affects_link": false,
+  "description": "Displays Gen 3 style (FireRed/Emerald) area pop-up signpost banners when entering new routes, towns, buildings, and dungeon floors in Gen 1 and Gen 2.",
+  "github": "1Jamie/location_signposts"
+}
