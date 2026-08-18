@@ -199,12 +199,27 @@ T.eq(LocationSignpost._animState, "enter", "Reloading save file triggers signpos
 T.eq(LocationSignpost._displayTitle, "PALLET TOWN", "Title is PALLET TOWN")
 
 -- 14. Test Option schemas and styles definition
-T.check(#LocationSignpost.OPTIONS == 2, "Has 2 mod options defined")
+T.check(#LocationSignpost.OPTIONS == 3, "Has 3 mod options defined")
 T.eq(LocationSignpost.OPTIONS[1].key, "location_signposts", "First option is toggle")
 T.eq(LocationSignpost.OPTIONS[2].key, "signpost_style", "Second option is style choice")
-T.check(#LocationSignpost.STYLES == 6, "Has 6 style choices")
+T.eq(LocationSignpost.OPTIONS[3].key, "night_mode", "Third option is night mode choice")
+T.check(#LocationSignpost.STYLES == 9, "Has 9 style choices")
+T.check(#LocationSignpost.NIGHT_MODES == 3, "Has 3 night mode choices")
 
--- 15. Test all style renderers exist and can execute with mock graphics context
+-- 15. Test isNight detection
+local dayGame = { world = { timeOfDay = function() return "DAY" end, hour = function() return 12 end } }
+local niteGame = { world = { timeOfDay = function() return "NITE" end, hour = function() return 22 end } }
+
+local mockModAuto = { options = { get = function(self, k) return "auto" end } }
+local mockModDay = { options = { get = function(self, k) return "day" end } }
+local mockModNight = { options = { get = function(self, k) return "night" end } }
+
+T.eq(LocationSignpost.isNight(dayGame, mockModAuto), false, "Auto mode on day returns false")
+T.eq(LocationSignpost.isNight(niteGame, mockModAuto), true, "Auto mode on night returns true")
+T.eq(LocationSignpost.isNight(niteGame, mockModDay), false, "Day override returns false even at night")
+T.eq(LocationSignpost.isNight(dayGame, mockModNight), true, "Night override returns true even at day")
+
+-- 16. Test all style renderers exist and can execute in both Day and Night modes
 local mockG = {
   setColor = function() end,
   rectangle = function() end,
@@ -212,14 +227,24 @@ local mockG = {
   print = function() end,
 }
 
-local stylesToTest = { "firered", "emerald", "heartgold", "dark_slate", "classic_gb", "minimal" }
+local stylesToTest = {
+  "firered", "emerald", "heartgold", "platinum",
+  "blackwhite", "classic_gb", "classic_dmg", "dark_slate", "minimal"
+}
 for _, styleKey in ipairs(stylesToTest) do
   local renderer = LocationSignpost.RENDERERS[styleKey]
   T.check(type(renderer) == "function", "Renderer exists for " .. styleKey)
-  local ok, err = pcall(function()
-    renderer(mockG, 10, 10, 100, 20, { 0.1, 0.7, 0.4 }, 1.0, { "ROUTE 1" }, 1, nil)
+  local okDay, errDay = pcall(function()
+    renderer(mockG, 10, 10, 100, 20, { 0.1, 0.7, 0.4 }, 1.0, { "ROUTE 1" }, 1, nil, false)
   end)
-  T.check(ok, "Renderer " .. styleKey .. " executes without error: " .. tostring(err))
+  T.check(okDay, "Renderer " .. styleKey .. " (Day) executes without error: " .. tostring(errDay))
+
+  local okNight, errNight = pcall(function()
+    renderer(mockG, 10, 10, 100, 20, { 0.1, 0.7, 0.4 }, 1.0, { "ROUTE 1" }, 1, nil, true)
+  end)
+  T.check(okNight, "Renderer " .. styleKey .. " (Night) executes without error: " .. tostring(errNight))
 end
 
-print("All LocationSignpost transition and style unit tests passed!")
+print("All LocationSignpost transition, style, and night-adaptation unit tests passed!")
+
+
