@@ -1,6 +1,6 @@
 # Location Signposts
 
-A modern visual HUD overlay mod for Pokémon Gen 1 (Red/Blue/Yellow) and Gen 2 (Gold/Silver/Crystal).
+A modern visual HUD overlay mod for Pokémon Gen 1 (Red/Blue/Yellow) and Gen 2 (Gold).
 
 Displays a polished area pop-up banner when entering new routes, cities/towns, buildings, and dungeon floors with automatic **Day/Night Time-of-Day adaptation**.
 
